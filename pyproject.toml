@@ -21,7 +21,7 @@ all = ["tanka[uvicorn,hypercorn,reload,openapi,jinja]"]
 
 [dependency-groups]
 dev = [
-    "black==26.10.1",
+    "black==26.12.0",
     "flake8==7.5.0",
     "ruff==0.17.5",
     "pytest==9.2.0",
