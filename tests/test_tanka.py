@@ -9,7 +9,7 @@ from tanka.application import Silence, Tanka
 from tanka.asgi import Asgi
 from tanka.body import Text
 from tanka.method import Get
-from tanka.response import Response
+from tanka.response import Redirect, Response
 from tanka.routes import Route, Routes
 from tanka.server import Server
 
@@ -97,3 +97,27 @@ def test_runs_on_given_server():
         raises(RuntimeError, "served Asgi"),
         "Tanka must hand its ASGI application to the server",
     )
+
+
+async def test_redirects_to_location_with_cyrillic_letters():
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(
+            app=Tanka(
+                Routes(
+                    Route(
+                        Get(),
+                        "/poems/latest",
+                        Fixed(Redirect("/вірші/тополя", 303)),
+                    )
+                ),
+                Silence(),
+            ).asgi(),
+            raise_app_exceptions=False,
+        ),
+        base_url="http://tanka",
+    ) as http:
+        assert_that(
+            (await http.get("/poems/latest")).status_code,
+            equal_to(303),
+            "Tanka must send a redirect to a location with non-ASCII letters",
+        )
