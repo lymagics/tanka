@@ -1,3 +1,4 @@
+import pytest
 from hamcrest import assert_that, calling, equal_to, raises
 
 from tanka.abort import Abort
@@ -32,4 +33,22 @@ def test_breaks_on_unsupported_code():
         calling(Abort(200, "fine").status),
         raises(Exception, "not supported"),
         "Abort must refuse a non-error status code",
+    )
+
+
+@pytest.mark.parametrize(
+    ("code", "message"),
+    [
+        (402, "Subscription has lapsed"),
+        (407, "Proxy wants credentials"),
+        (426, "Switch to TLS/1.3 first"),
+        (507, "Disk quota is full"),
+        (511, "Captive portal sign-in"),
+    ],
+)
+def test_exposes_standard_error_status(code: int, message: str):
+    assert_that(
+        Abort(code, message).status(),
+        equal_to(code),
+        f"Abort must accept the standard error status {code}",
     )
