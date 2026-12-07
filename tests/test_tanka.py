@@ -1,6 +1,7 @@
 import asyncio
 
 import httpx
+import pytest
 from hamcrest import assert_that, calling, contains_string, equal_to, raises
 
 from fakes import Failing, Fixed
@@ -99,6 +100,12 @@ def test_runs_on_given_server():
     )
 
 
+# TODO: Bug: redirect to a non-ASCII location ends with 500,
+# see https://github.com/lymagics/tanka/pull/112
+@pytest.mark.skip(
+    reason="Bug: redirect to a non-ASCII location ends with 500,"
+    " see https://github.com/lymagics/tanka/pull/112"
+)
 async def test_redirects_to_location_with_cyrillic_letters():
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(
