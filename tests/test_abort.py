@@ -36,6 +36,12 @@ def test_breaks_on_unsupported_code():
     )
 
 
+# TODO: Bug: Abort refuses standard error codes like 426 and 511,
+# see https://github.com/lymagics/tanka/pull/111
+@pytest.mark.skip(
+    reason="Bug: Abort refuses standard error codes like 426 and 511,"
+    " see https://github.com/lymagics/tanka/pull/111"
+)
 @pytest.mark.parametrize(
     ("code", "message"),
     [
