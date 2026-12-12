@@ -31,7 +31,7 @@ dev = [
     "pytest-fail-slow==0.6.0",
     "pytest-repeat==0.9.4",
     "pyhamcrest==2.1.0",
-    "hypothesis==6.170.37",
+    "hypothesis==6.173.2",
     "httpx==0.29.0",
     "tanka[all]",
 ]
