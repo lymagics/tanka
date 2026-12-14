@@ -1,8 +1,7 @@
 name: jev-gate
 
-# pull_request_target hands the job secrets for fork PRs too, so nothing
-# from the PR may run here: the workflow and gates file come from the base,
-# and PYTHONSAFEPATH stops Python importing modules from the PR checkout.
+# This job has secrets. Let Jev read Git objects and base rules without
+# checking out or executing contributor code.
 on:
   pull_request_target:
 
@@ -19,19 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: lymagics/jev-gate@v0.0.7
         with:
-          fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: git show "$BASE:.github/jev-gates.yml" > "$RUNNER_TEMP/jev-gates.yml"
-      - uses: lymagics/jev-gate@v0.0.5
-        with:
-          config: ${{ runner.temp }}/jev-gates.yml
-          mode: diff
-          base: ${{ github.event.pull_request.base.sha }}
+          mode: pull-request
         env:
-          PYTHONSAFEPATH: "1"
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
