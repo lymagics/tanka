@@ -2,6 +2,8 @@ from http import HTTPStatus
 
 from plum import dispatch
 
+from tanka.headers import Headers
+
 _ERROR_CODES = frozenset(code for code in HTTPStatus if 400 <= code < 600)
 
 
@@ -25,8 +27,16 @@ class Abort(Exception):
 
     @dispatch
     def __init__(self, code: int, message: str):
+        self.__init__(code, message, Headers())
+
+    @dispatch
+    def __init__(self, code: int, message: str, headers: Headers):
         super().__init__(message)
+        self.extra = headers
         self.code = code
+
+    def headers(self) -> Headers:
+        return self.extra
 
     def status(self) -> int:
         return Status(self.code).code()

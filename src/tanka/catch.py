@@ -6,7 +6,7 @@ from plum import dispatch
 from tanka.abort import Abort
 from tanka.endpoint import Endpoint
 from tanka.request import Request
-from tanka.response import Reply
+from tanka.response import Reply, WithHeaders
 
 
 class Codes(ABC):
@@ -97,7 +97,10 @@ class Catch(Endpoint):
         try:
             result = await self.origin.response(request)
         except Abort as error:
-            result = await self._recovered(request, error.status(), error)
+            result = WithHeaders(
+                await self._recovered(request, error.status(), error),
+                error.headers(),
+            )
         except Exception as error:
             result = await self._recovered(request, 500, error)
         return result
@@ -110,8 +113,9 @@ class Catch(Endpoint):
     ) -> Reply:
         for fallback in self.fallbacks:
             if fallback.matches(code):
+                if isinstance(error, Abort):
+                    return await fallback.response(request, error)
                 return await fallback.response(
-                    request,
-                    Abort(code, str(error)),
+                    request, Abort(code, str(error))
                 )
         raise error

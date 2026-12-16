@@ -11,7 +11,7 @@ from tanka.body import Body, Html
 from tanka.endpoint import Endpoint
 from tanka.headers import Headers
 from tanka.request import Request
-from tanka.response import Reply
+from tanka.response import Reply, WithHeaders
 from tanka.server import Server, Uvicorn
 
 
@@ -61,7 +61,7 @@ class Aborted(Endpoint):
         try:
             result = await self.origin.response(request)
         except Abort as error:
-            result = ErrorPage(error.status())
+            result = WithHeaders(ErrorPage(error.status()), error.headers())
         return result
 
 
