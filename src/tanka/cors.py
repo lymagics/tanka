@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+from tanka.abort import Abort
 from tanka.body import Empty
 from tanka.endpoint import Endpoint
 from tanka.headers import Headers
@@ -112,10 +113,15 @@ class Cors(Endpoint):
         if Preflight(request).present():
             result = Response(204, self._headers(request), Empty())
         else:
-            result = WithHeaders(
-                await self.origin.response(request),
-                self._headers(request),
-            )
+            try:
+                reply = await self.origin.response(request)
+            except Abort as error:
+                raise Abort(
+                    error.status(),
+                    str(error),
+                    Headers([*error.headers(), *self._headers(request)]),
+                ) from error
+            result = WithHeaders(reply, self._headers(request))
         return result
 
     def _headers(self, request: Request) -> Headers:

@@ -1,13 +1,13 @@
 import asyncio
 
 import httpx
-import pytest
 from hamcrest import assert_that, calling, empty, equal_to, raises
 
 from fakes import Failing, Fixed
 from tanka.abort import Abort
 from tanka.application import Silence, Tanka
 from tanka.body import Empty, Text
+from tanka.catch import Catch, On
 from tanka.cors import AllowCredentials, AllowMethods, AllowOrigins, Cors
 from tanka.headers import Headers
 from tanka.method import Get, Options, Post
@@ -194,12 +194,6 @@ async def test_adds_nothing_for_same_origin_request():
     )
 
 
-# TODO: Bug: no CORS headers on replies that end with Abort,
-# see https://github.com/lymagics/tanka/pull/104
-@pytest.mark.skip(
-    reason="Bug: no CORS headers on replies that end with Abort,"
-    " see https://github.com/lymagics/tanka/pull/104"
-)
 async def test_allows_listed_origin_to_read_error_reply():
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(
@@ -223,3 +217,28 @@ async def test_allows_listed_origin_to_read_error_reply():
             equal_to(["https://shop.example:8443"]),
             "Cors must let a listed origin read a reply that ends with Abort",
         )
+
+
+async def test_keeps_cors_headers_on_custom_fallback():
+    reply = await Catch(
+        Cors(
+            Failing(Abort(409, "Duplicate entry")),
+            AllowOrigins("https://editor.example"),
+        ),
+        On(409, Fixed(Response(202, Text("Queued")))),
+    ).response(
+        Request(
+            Post(),
+            "/entries",
+            Headers({"origin": "https://editor.example"}),
+            Empty(),
+        )
+    )
+    assert_that(
+        (
+            reply.status(),
+            reply.headers().values("access-control-allow-origin"),
+        ),
+        equal_to((202, ["https://editor.example"])),
+        "Catch must return its custom reply with the allowed origin",
+    )
