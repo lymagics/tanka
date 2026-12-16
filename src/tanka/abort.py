@@ -2,18 +2,15 @@ from http import HTTPStatus
 
 from plum import dispatch
 
+_ERROR_CODES = frozenset(code for code in HTTPStatus if 400 <= code < 600)
+
 
 class Status:
     def __init__(self, code: int):
         self.value = code
 
     def code(self) -> int:
-        supported = {
-            400, 401, 403, 404, 405, 406, 408, 409, 410, 411, 412, 413,
-            414, 415, 416, 417, 418, 421, 422, 423, 424, 428, 429, 431,
-            451, 500, 501, 502, 503, 504, 505,
-        }  # fmt: skip
-        if self.value not in supported:
+        if self.value not in _ERROR_CODES:
             raise Exception(f"Status code {self.value} is not supported")
         return self.value
 
