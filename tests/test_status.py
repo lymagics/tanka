@@ -12,15 +12,16 @@ def test_names_teapot():
     )
 
 
-def test_returns_supported_code():
+@pytest.mark.parametrize("code", [402, 425, 451, 507])
+def test_returns_supported_code(code):
     assert_that(
-        Status(451).code(),
-        equal_to(451),
+        Status(code).code(),
+        equal_to(code),
         "Status must return a supported code unchanged",
     )
 
 
-@pytest.mark.parametrize("code", [200, 302, 402, 425, 507, 999])
+@pytest.mark.parametrize("code", [200, 302, 499, 599, 600, 999])
 def test_rejects_unsupported_code(code):
     assert_that(
         calling(Status(code).code),
