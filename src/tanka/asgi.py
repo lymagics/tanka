@@ -118,7 +118,7 @@ class Asgi:
         taken = {name.lower() for name, _ in own}
         bare = reply.status() < 200 or reply.status() in (204, 304)
         return [
-            (name.lower().encode("latin-1"), value.encode("latin-1"))
+            (name.lower().encode("latin-1"), self._value(value))
             for name, value in [
                 *[
                     pair
@@ -131,3 +131,9 @@ class Asgi:
                 bare and name.lower() in ("content-length", "content-type")
             )
         ]
+
+    def _value(self, value: str) -> bytes:
+        try:
+            return value.encode("latin-1")
+        except UnicodeEncodeError:
+            return value.encode("utf-8")

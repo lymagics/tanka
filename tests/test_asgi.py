@@ -7,6 +7,7 @@ from hamcrest import (
     contains_exactly,
     equal_to,
     has_entry,
+    has_items,
     is_not,
     raises,
 )
@@ -154,3 +155,16 @@ def test_rejects_unknown_scope():
         raises(Exception, "not supported"),
         "Asgi must reject scopes other than http and lifespan",
     )
+
+
+async def test_encodes_only_headers_outside_latin_1_as_utf8():
+    fields = Headers({"x-name": "Анна", "x-city": "Montréal"})
+    async with client(Asgi(Fixed(Response(200, fields, Empty())))) as http:
+        assert_that(
+            (await http.get("/")).headers.raw,
+            has_items(
+                (b"x-name", "Анна".encode()),
+                (b"x-city", "Montréal".encode("latin-1")),
+            ),
+            "Asgi must encode only headers outside Latin-1 as UTF-8",
+        )

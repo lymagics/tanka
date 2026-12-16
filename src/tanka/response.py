@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from urllib.parse import quote
 
 from plum import dispatch
 
@@ -60,7 +61,8 @@ class Redirect(Reply):
         return self.code
 
     def headers(self) -> Headers:
-        return Headers({"location": self.location})
+        location = quote(self.location, safe=":/?#[]@!$&'()*+,;=%")
+        return Headers({"location": location})
 
     def body(self) -> Body:
         return Empty()

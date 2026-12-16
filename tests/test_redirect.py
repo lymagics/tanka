@@ -33,3 +33,11 @@ async def test_has_empty_body():
         empty(),
         "Redirect must have no body",
     )
+
+
+def test_encodes_location_preserving_delimiters_and_escapes():
+    assert_that(
+        Redirect("/я тут?q=a%2Fb&lang=uk#é").headers().header("location"),
+        equal_to("/%D1%8F%20%D1%82%D1%83%D1%82?q=a%2Fb&lang=uk#%C3%A9"),
+        "Redirect must encode the location preserving delimiters and escapes",
+    )
